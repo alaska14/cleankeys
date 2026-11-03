@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 NAME=CleanKeys
 BUNDLE_ID=com.monolab.cleankeys
-VERSION=1.0.2
+VERSION=1.1.0
 SDK=${SDK:-$(xcrun --show-sdk-path)}
 
 APP=build/$NAME.app
@@ -37,7 +37,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 clang -O2 -fobjc-arc -Wno-writable-strings -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 \
-  -isysroot "$SDK" -framework Cocoa -framework CoreAudio -framework ApplicationServices -F/System/Library/PrivateFrameworks -framework DisplayServices \
+  -isysroot "$SDK" -framework Cocoa -framework IOKit -framework CoreAudio -framework ApplicationServices -F/System/Library/PrivateFrameworks -framework DisplayServices \
   $NAME.m -o "$APP/Contents/MacOS/$NAME"
 codesign --force --deep --sign - "$APP"
 echo "Built $APP ($VERSION)"

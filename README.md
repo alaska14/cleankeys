@@ -23,6 +23,7 @@ Ever been immersed in a movie, video edit, live stream, or fullscreen game, only
 
 - 🎬 **Movie Night & Fullscreen Immersion:** Change volume and brightness while watching movies, shows, or streams without distractive on-screen overlays breaking your focus.
 - 🍃 **Fully Headless & Menu-Bar-Free:** Most utilities clutter your top menu bar with yet another icon. CleanKeys is completely headless—zero menu bar items, zero Dock icon. It simply works silently in the background.
+- 🖥️ **Works With Every Screen:** The brightness keys act on the display your mouse is on. Built-in and Apple displays are dimmed natively, external monitors through their real backlight (DDC/CI, Apple Silicon), and displays without DDC or an iPad used via Sidecar are dimmed in software. The popup is always hidden.
 - 🔇 **Silences All Intrusive Popups:** Suppresses on-screen volume, mute, display brightness, and keyboard illumination HUD banners.
 - 🎮 **Pro Workflow & Gaming:** Ideal for full-screen games, video editing (Final Cut Pro, Premiere, DaVinci Resolve), and keynote presentations where popups ruin the visual.
 - ⚡ **Near-Zero Battery Impact:** Lightweight native AppKit, no dependencies or Electron. Idles at ~0% CPU and only wakes when you press a media key.
@@ -48,7 +49,10 @@ Here is our explicit privacy promise:
 
 > **First launch:** MonoLab apps are not notarized by Apple yet. If macOS says the app can't be verified, right-click the app → **Open** (or System Settings → Privacy & Security → **Open Anyway**) once.
 
-> **Permissions:** CleanKeys needs **Accessibility** access (System Settings → Privacy & Security) to read the media keys. Display brightness keys are handled for the built-in display; with an external monitor as main display, macOS's normal behaviour is used.
+> **Permissions:** CleanKeys needs **Accessibility** access (System Settings → Privacy & Security) to read the media keys. 
+
+### Troubleshooting displays
+Run `/Applications/CleanKeys.app/Contents/MacOS/CleanKeys --diagnose` in Terminal to see how CleanKeys dims each connected display (native, DDC hardware backlight, or software). Include the output when you report an issue.
 
 ### Build from source
 CleanKeys is open source (MIT). If you prefer to build it yourself, you need Apple's Command Line Tools (`xcode-select --install`):
