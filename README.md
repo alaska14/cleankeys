@@ -45,7 +45,7 @@ Here is our explicit privacy promise:
 ## 📦 Installation
 
 ### Get CleanKeys on Gumroad (recommended)
-**[monolabapps.gumroad.com/l/cleankeys](https://monolabapps.gumroad.com/l/cleankeys)** gives you the ready-to-use app as a DMG, plus future updates. Open the DMG and drag `CleanKeys.app` to `/Applications`.
+**[monolabapps.gumroad.com/l/cleankeys](https://monolabapps.gumroad.com/l/cleankeys)** gives you the ready-to-use app as a DMG, plus future updates — or get all four utilities together in the **[MonoLab 4-App Bundle](https://monolabapps.gumroad.com/l/suite)**. Open the DMG and drag `CleanKeys.app` to `/Applications`.
 
 > **First launch:** MonoLab apps are not notarized by Apple yet. If macOS says the app can't be verified, right-click the app → **Open** (or System Settings → Privacy & Security → **Open Anyway**) once.
 
