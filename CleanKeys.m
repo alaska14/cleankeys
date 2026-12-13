@@ -605,6 +605,28 @@ static void printDiagnostics(void) {
     }
 }
 
+// Everything a bug report needs about this Mac's displays, as text for the issue body.
+static NSString *bugReportDiagnostics(void) {
+    loadDisplayPrivateSymbols();
+    NSMutableString *out = [NSMutableString string];
+    uint32_t count = 0; CGDirectDisplayID ids[16];
+    CGGetOnlineDisplayList(16, ids, &count);
+    CGDirectDisplayID mouse = displayUnderMouse();
+    [out appendFormat:@"Displays: %u online, mouse on display id %u\n", count, mouse];
+    const char *modes[] = { "resolving", "native (DisplayServices)", "DDC hardware backlight", "software (gamma)", "software (overlay)" };
+    for (uint32_t i = 0; i < count; i++) {
+        CGDirectDisplayID did = ids[i];
+        CKBackend b = detectBackend(did, nil);
+        CGSize size = CGDisplayBounds(did).size;
+        [out appendFormat:@"  id=%u %.0fx%.0f vendor=0x%X builtin=%d -> %s%s\n",
+                          did, size.width, size.height, CGDisplayVendorNumber(did),
+                          CGDisplayIsBuiltin(did) ? 1 : 0, modes[b.mode],
+                          did == mouse ? " (mouse here)" : ""];
+        if (b.service) CFRelease(b.service);
+    }
+    return out;
+}
+
 BOOL adjustKeyboardBrightness(float delta) {
     if (!gKeyboardClient) {
         [[NSBundle bundleWithPath:@"/System/Library/PrivateFrameworks/CoreBrightness.framework"] load];
@@ -687,6 +709,8 @@ CGEventRef cleanKeysEventCallback(CGEventTapProxy proxy, CGEventType type, CGEve
 
 #pragma mark - Application Delegate (Completely Headless & Non-Invasive)
 
+#import "UpdateChecker.h"
+
 @interface AppDelegate : NSObject <NSApplicationDelegate>
 @property (strong, nonatomic) NSTimer *permissionTimer;
 @end
@@ -710,18 +734,36 @@ CGEventRef cleanKeysEventCallback(CGEventTapProxy proxy, CGEventType type, CGEve
     }
 
     if (existingInstance) {
-        // App is already running in the background!
+        // A headless app has no menu, so this dialog is its only surface: it carries the update
+        // and bug-report paths as well as keep-running / quit.
+        NSString *current = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"";
+        NSString *latest = [MonoLabUpdates latestKnownVersion];
+        BOOL offerUpdate = [MonoLabUpdates updateAvailable] && latest.length > 0;
+
         NSAlert *alert = [[NSAlert alloc] init];
         alert.messageText = @"CleanKeys is Active";
-        alert.informativeText = @"CleanKeys is running silently in the background with zero menu bar clutter, keeping your screen clean.\n\nWould you like to keep it running or quit?";
+        alert.informativeText = offerUpdate
+            ? [NSString stringWithFormat:@"CleanKeys %@ is running silently in the background — %@ is available.\n\nKeep it running, update it, or quit.", current, latest]
+            : @"CleanKeys is running silently in the background with zero menu bar clutter, keeping your screen clean.\n\nWould you like to keep it running or quit?";
         [alert addButtonWithTitle:@"Keep Running"];
+        if (offerUpdate) [alert addButtonWithTitle:[NSString stringWithFormat:@"Update to %@...", latest]];
+        [alert addButtonWithTitle:@"Report a Bug..."];
         [alert addButtonWithTitle:@"Quit CleanKeys"];
         alert.alertStyle = NSAlertStyleInformational;
 
         [NSApp activateIgnoringOtherApps:YES];
-        if ([alert runModal] == NSAlertSecondButtonReturn) {
+        NSInteger chosen = [alert runModal] - NSAlertFirstButtonReturn;
+        NSInteger updateIndex = offerUpdate ? 1 : -1;
+        NSInteger bugIndex = offerUpdate ? 2 : 1;
+        NSInteger quitIndex = offerUpdate ? 3 : 2;
+
+        if (chosen == quitIndex) {
             [existingInstance terminate];
             [self sendNotificationWithTitle:@"CleanKeys Stopped" message:@"CleanKeys has been quit. Normal macOS popups restored."];
+        } else if (chosen == updateIndex) {
+            [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"https://monolabapps.gumroad.com/l/cleankeys"]];
+        } else if (chosen == bugIndex) {
+            [MonoLabUpdates reportProblem];
         }
         [NSApp terminate:nil];
         return;
@@ -734,6 +776,11 @@ CGEventRef cleanKeysEventCallback(CGEventTapProxy proxy, CGEventType type, CGEve
     // 3. Detect how each display's brightness can be controlled, and keep that up to date
     CGDisplayRegisterReconfigurationCallback(displayConfigurationChanged, NULL);
     [CKDisplay refreshAll];
+
+    // Update check: once a day, one notification per new version, silent when offline.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(20 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [MonoLabUpdates silentCheck];
+    });
 }
 
 - (void)applicationWillTerminate:(NSNotification *)notification {
@@ -829,6 +876,14 @@ CGEventRef cleanKeysEventCallback(CGEventTapProxy proxy, CGEventType type, CGEve
 
 int main(int argc, const char * argv[]) {
     @autoreleasepool {
+        NSMutableArray<NSString *> *monolabArgs = [NSMutableArray array];
+        for (int i = 0; i < argc; i++) [monolabArgs addObject:@(argv[i])];
+        [MonoLabUpdates configureWithAppKey:@"CleanKeys"
+                                 productURL:@"https://monolabapps.gumroad.com/l/cleankeys"
+                                       repo:@"cleankeys"
+                                diagnostics:^NSString *{ return bugReportDiagnostics(); }];
+        if ([MonoLabUpdates handleArguments:monolabArgs]) return 0;
+
         NSApplication *app = [NSApplication sharedApplication];
         for (int i = 1; i < argc; i++) {
             // CleanKeys --diagnose : print how each connected display's brightness is controlled, then exit

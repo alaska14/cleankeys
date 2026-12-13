@@ -41,6 +41,10 @@ Here is our explicit privacy promise:
 
 ---
 
+## 🔔 Updates & Bug Reports
+
+Reopen the app and its *Keep Running / Quit* dialog also offers **Update…** once a newer version is known, plus **Report a Bug…**, which opens a pre-filled issue with your app version, macOS build and Mac model already in it.
+
 ## 📦 Installation
 
 ### Get CleanKeys on Gumroad (recommended)
