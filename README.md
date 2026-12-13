@@ -48,7 +48,9 @@ Here is our explicit privacy promise:
 
 > **First launch:** MonoLab apps are not notarized by Apple yet. If macOS says the app can't be verified, right-click the app → **Open** (or System Settings → Privacy & Security → **Open Anyway**) once.
 
-> **Permissions:** CleanKeys needs **Accessibility** access (System Settings → Privacy & Security) to read the media keys. 
+> **Permissions:** CleanKeys needs **Accessibility** access (System Settings → Privacy & Security) to read the media keys.
+
+> **Updating from 1.1.0?** The app's code signature changes with every build, so macOS drops the old permission when you replace it. After updating, macOS shows an Accessibility request from CleanKeys — switch it on in System Settings → Privacy & Security → Accessibility and it goes silent again. Future builds will ask the same way instead of quietly doing nothing.
 
 ### Troubleshooting displays
 Run `/Applications/CleanKeys.app/Contents/MacOS/CleanKeys --diagnose` in Terminal to see how CleanKeys dims each connected display (native, DDC hardware backlight, or software). Include the output when you report an issue.

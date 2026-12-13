@@ -778,6 +778,16 @@ CGEventRef cleanKeysEventCallback(CGEventTapProxy proxy, CGEventType type, CGEve
         cleanKeysEventCallback,
         NULL
     );
+    if (!gEventTap) { // never leave the app inert over a layer problem: the session point still silences macOS
+        gEventTap = CGEventTapCreate(
+            kCGSessionEventTap,
+            kCGHeadInsertEventTap,
+            kCGEventTapOptionDefault,
+            mask,
+            cleanKeysEventCallback,
+            NULL
+        );
+    }
 
     if (gEventTap) {
         CFRunLoopSourceRef source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, gEventTap, 0);
