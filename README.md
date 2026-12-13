@@ -22,7 +22,7 @@ Ever been immersed in a movie, video edit, live stream, or fullscreen game, only
 
 - 🎬 **Movie Night & Fullscreen Immersion:** Change volume and brightness while watching movies, shows, or streams without distractive on-screen overlays breaking your focus.
 - 🍃 **Fully Headless & Menu-Bar-Free:** Most utilities clutter your top menu bar with yet another icon. CleanKeys is completely headless—zero menu bar items, zero Dock icon. It simply works silently in the background.
-- 🖥️ **Works With Every Screen:** The brightness keys act on the display your mouse is on. Built-in and Apple displays are dimmed natively, external monitors through their real backlight (DDC/CI, Apple Silicon), and displays without DDC or an iPad used via Sidecar are dimmed in software. The popup is always hidden.
+- 🖥️ **Works With Every Screen:** The brightness keys act on the display your mouse is on. Built-in and Apple displays are dimmed natively, external monitors through their real backlight (DDC/CI, Apple Silicon), and displays without DDC or an iPad used via Sidecar are dimmed in software. The popup is always hidden — CleanKeys takes the keys at the lowest event layer, so display utilities that draw their own on-screen display (BetterDisplay, for example) never receive the press.
 - 🔇 **Silences All Intrusive Popups:** Suppresses on-screen volume, mute, display brightness, and keyboard illumination HUD banners.
 - 🎮 **Pro Workflow & Gaming:** Ideal for full-screen games, video editing (Final Cut Pro, Premiere, DaVinci Resolve), and keynote presentations where popups ruin the visual.
 - ⚡ **Near-Zero Battery Impact:** Lightweight native AppKit, no dependencies or Electron. Idles at ~0% CPU and only wakes when you press a media key.

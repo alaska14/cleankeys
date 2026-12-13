@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 NAME=CleanKeys
 BUNDLE_ID=com.monolab.cleankeys
-VERSION=1.1.0
+VERSION=1.1.1
 SDK=${SDK:-$(xcrun --show-sdk-path)}
 
 APP=build/$NAME.app

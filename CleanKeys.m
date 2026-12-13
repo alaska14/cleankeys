@@ -744,6 +744,13 @@ CGEventRef cleanKeysEventCallback(CGEventTapProxy proxy, CGEventType type, CGEve
     if (AXIsProcessTrusted()) {
         [self startEventTap];
     } else {
+        // Every rebuild produces a new ad-hoc code signature, and macOS ties the Accessibility grant to
+        // that signature: a fresh build is untrusted and, without this call, waits forever in silence
+        // while the media keys fall back to macOS and its pop-ups. Ask macOS for the grant once per
+        // launch so the user gets a visible prompt instead of an app that appears to do nothing.
+        NSDictionary *options = @{ (__bridge NSString *)kAXTrustedCheckOptionPrompt : @YES };
+        AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)options);
+
         // Continuous background polling so when the user toggles it in Settings, it starts immediately
         self.permissionTimer = [NSTimer scheduledTimerWithTimeInterval:1.5 repeats:YES block:^(NSTimer * _Nonnull timer) {
             if (AXIsProcessTrusted()) {
@@ -759,8 +766,12 @@ CGEventRef cleanKeysEventCallback(CGEventTapProxy proxy, CGEventType type, CGEve
     if (gEventTap) return;
 
     CGEventMask mask = CGEventMaskBit(14); // NX_SYSDEFINED
+    // The tap sits at the HID point (the earliest event layer), not at the session point, so CleanKeys
+    // sees a media key before any other app's tap and its pop-up never fires. At the session point the
+    // first tap in the chain wins, so other display tools can take the brightness keys first and draw
+    // their own OSD over CleanKeys' silence (BetterDisplay 5 was doing exactly that, verified).
     gEventTap = CGEventTapCreate(
-        kCGSessionEventTap,
+        kCGHIDEventTap,
         kCGHeadInsertEventTap,
         kCGEventTapOptionDefault,
         mask,
