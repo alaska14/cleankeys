@@ -2,7 +2,7 @@
   <img src="docs/assets/CleanKeys-Cover-Final.png" alt="CleanKeys Banner" width="800">
   <br><br>
   
-  [![Get it on Gumroad](https://img.shields.io/badge/Get_it_on_Gumroad-%242.99+-102039?style=for-the-badge&logo=gumroad&logoColor=white)](https://monolabapps.gumroad.com/l/cleankeys)
+  [![Get it on Gumroad](https://img.shields.io/badge/Get_it_on_Gumroad-%242.99-102039?style=for-the-badge&logo=gumroad&logoColor=white)](https://monolabapps.gumroad.com/l/cleankeys)
   [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey?style=for-the-badge)](LICENSE)
 </div>
 
